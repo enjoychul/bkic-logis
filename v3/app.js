@@ -115,7 +115,8 @@
     // 그림 크기에 맞춘 보기 영역
     var pts = [P(-M, -M, 0), P(W0 + M, -M, 0), P(-M, D0 + M + 9, 0), P(W0 + M, D0 + M + 9, 0), P(0, 0, HW + 5)];
     var xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
-    var x1 = Math.min.apply(null, xs), x2 = Math.max.apply(null, xs), y1 = Math.min.apply(null, ys) - 70, y2 = Math.max.apply(null, ys);
+    var x1 = Math.min.apply(null, xs), x2 = Math.max.apply(null, xs), sh = (x2 - x1) * 0.065, y1 = Math.min.apply(null, ys) - 70, y2 = Math.max.apply(null, ys);
+    x1 += sh; x2 += sh; // 그림을 조금 왼쪽으로: 오른쪽 위 LCD 와 겹치지 않게
     return '<svg viewBox="' + x1.toFixed(0) + ' ' + y1.toFixed(0) + ' ' + (x2 - x1).toFixed(0) + ' ' + (y2 - y1).toFixed(0) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(w.name) + ' 입체 그림: 구역 ' + w.zones.length + '곳의 습도와 문 ' + w.doors.length + '개의 상태">' + grid + '<g transform="translate(' + off[0].toFixed(1) + ' ' + off[1].toFixed(1) + ')">' + s + labels + '</g></svg>';
   }
   function rack(x1, y1, x2, y2, col, load, lcol) {
