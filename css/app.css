@@ -1,4 +1,4 @@
-/* 창고 환경 모니터링 — 밝은 바탕 + 짙은 남색 메뉴 */
+/* PC 화면 — 밝은 바탕 + 짙은 남색 좌측 메뉴 */
 :root {
   --bg: #F2F5F9; --panel: #FFFFFF; --line: #DCE3EC; --line2: #E6EBF2;
   --ink: #0E1B2A; --ink2: #33475E; --mute: #4A5B70;
@@ -19,7 +19,6 @@ a:hover { color: var(--blue-d); }
 .side { flex: none; width: 236px; background: var(--navy); color: #fff; padding: 24px 14px; display: flex; flex-direction: column; gap: 22px; }
 .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 main { padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px; max-width: 1480px; width: 100%; outline: none; }
-.mtop, .tabs { display: none; }
 .loading { color: var(--mute); }
 
 /* 좌측 메뉴 */
@@ -132,22 +131,5 @@ h2 { font-size: 16px; font-weight: 700; }
 .soon ul { margin: 10px 0 0; padding-left: 20px; color: var(--ink2); font-size: 14.5px; }
 .soon p { margin-top: 6px; color: var(--mute); font-size: 14.5px; }
 
-/* 휴대폰·좁은 화면: 좌측 메뉴 대신 위 띠 + 아래 탭 */
-@media (max-width: 880px) {
-  .side { display: none; }
-  .mtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--navy); color: #fff; padding: 12px 16px; padding-top: calc(12px + env(safe-area-inset-top)); }
-  .mtop-name { font-size: 14px; font-weight: 600; }
-  main { padding: 16px 14px calc(92px + env(safe-area-inset-bottom)); gap: 14px; }
-  h1 { font-size: 24px; }
-  .meta .demo { display: none; }
-  .grid, .row { gap: 10px; }
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi { padding: 10px 14px; }
-  .k-val { font-size: 24px; } .k-unit { font-size: 14px; }
-  .panel { padding: 14px; border-radius: 10px; }
-  .zone { padding: 9px 8px; min-height: 70px; } .z-h { font-size: 20px; }
-  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); z-index: 5; }
-  .tab { min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 500; color: var(--mute); text-decoration: none; border-radius: 8px; }
-  .tab[aria-current="page"] { color: var(--blue); font-weight: 700; }
-  .tab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-}
+.n-link { display: inline-block; margin-bottom: 8px; color: #BFD4FF; font-size: 13px; }
+.n-link:hover { color: #fff; }

@@ -2,7 +2,7 @@
   "name": "창고 환경 모니터링",
   "short_name": "창고 모니터",
   "description": "창고 온도·습도·문 개폐 모니터링",
-  "start_url": "./",
+  "start_url": "./m/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F2F5F9",
