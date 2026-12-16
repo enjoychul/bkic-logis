@@ -86,6 +86,12 @@ function start() {
 
   /* ---------- 창고 그리기 ---------- */
   function build(w, sel) {
+    // 이전 그림 치우기: 이름표(HTML 글자)는 화면에서 직접 지우고, 도형은 메모리에서 비운다
+    world.traverse((o) => {
+      if (o.isCSS2DObject && o.element) o.element.remove();
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
+    });
     world.clear(); anims = []; tiles = [];
     const n = w.zones.length, cols = n > 4 ? 4 : 2, rows = Math.ceil(n / cols), W = cols * ZX, D = rows * ZY;
     const g = new THREE.Group(); g.position.set(-W / 2, 0, -D / 2); world.add(g);
@@ -191,7 +197,9 @@ function start() {
   labels.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   labels.domElement.addEventListener('pointerup', (e) => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
-    if (e.target.closest && e.target.closest('[data-z]')) return;   // 이름표 누름은 app.js 가 처리
+    // 이름표를 눌렀으면 그 구역 (돌리기 기능이 누름을 가로채므로 손가락 아래 요소를 직접 찾는다)
+    const el = document.elementFromPoint(e.clientX, e.clientY), lb = el && el.closest ? el.closest('[data-z]') : null;
+    if (lb) { if (window.Wh3DPick) window.Wh3DPick(Number(lb.getAttribute('data-z'))); return; }
     const r = labels.domElement.getBoundingClientRect();
     mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(mouse, camera);

@@ -232,7 +232,7 @@
     var hb = e.target.closest ? e.target.closest('[data-home]') : null;
     if (hb && window.Wh3D) { window.Wh3D.reset(); return; }
     var z = e.target.closest ? e.target.closest('[data-z]') : null;
-    if (!z) return;
+    if (!z || z.closest('#gl')) return;   // 3D 그림 안의 이름표는 three-scene.js 가 처리
     var k = Number(z.getAttribute('data-z')); sel = sel === k ? -1 : k; render();
   });
   refresh();
