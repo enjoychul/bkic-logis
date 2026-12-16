@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>창고 입체 보기 시안 · BKIC</title>
+<meta name="description" content="창고 온도·습도·문 개폐를 입체 그림으로 보는 화면 시안 (가상 데이터)">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060A16">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar" id="bar"></header>
+<div class="stage">
+  <div class="scene" id="scene"><p class="loading">불러오는 중…</p></div>
+  <aside class="panel" id="panel" aria-label="창고 값"></aside>
+</div>
+<script src="../js/config.js"></script>
+<script src="../js/data-mock.js"></script>
+<script src="../js/core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
