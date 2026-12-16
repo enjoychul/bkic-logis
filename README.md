@@ -20,6 +20,9 @@ PC 화면과 휴대폰 화면을 따로 두고, 데이터 부분만 함께 씁�
 - `v2/` 는 **PC 화면 새 디자인 미리보기**입니다 (logis.bkic.kr/v2/). 확정되면 PC 화면과 바꿉니다.
 - `v3/` 는 **창고 입체 보기 시안**입니다 (logis.bkic.kr/v3/). 어두운 바탕에 선으로 그린 입체 창고.
 - `v4/` 는 **three.js 3D 보기 시안**입니다 (logis.bkic.kr/v4/). three.js 0.170.0 을 `v4/lib/` 에 함께 넣어 두었습니다 (MIT 라이선스, `v4/lib/LICENSE-three.txt`).
+- `lab/` 은 **3D 모델 시험장**입니다 (logis.bkic.kr/lab/). Blender 로 만든 GLB 모델을 불러와 조명·틈새 그림자(N8AO)·빛 번짐·카메라 이동(GSAP)을 시험합니다.
+- `lib/` 은 3D 화면들이 같이 쓰는 라이브러리입니다 (three.js 0.170.0, postprocessing 6.39.6, N8AO 2.1.1, GSAP 3.15.1). 외부 CDN 없이 저장소 안에서 불러옵니다. 라이선스는 `lib/licenses/`.
+- `blender/` 는 모델을 만드는 Blender 스크립트, `assets/models/` 는 그 결과 GLB 입니다. 사용법은 `blender/README.md`.
 - 휴대폰(폭 760px 이하)으로 `logis.bkic.kr` 을 열면 자동으로 `/m/` 으로 넘어갑니다.
 - 휴대폰 화면 아래 "PC 화면 보기"를 누르면 PC 화면을 축소해서 보여 줍니다. PC 화면 좌측 아래 "휴대폰 화면 보기"로 돌아옵니다.
 

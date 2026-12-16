@@ -1,0 +1,4 @@
+# Blender 임시 파일
+*.blend1
+*.blend2
+__pycache__/
