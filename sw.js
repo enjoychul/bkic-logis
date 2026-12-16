@@ -1,5 +1,5 @@
 /* 화면 파일을 저장해 두었다가 통신이 끊겨도 앱이 열리게 한다. 평소에는 항상 새 파일을 먼저 받는다. */
-const CACHE = 'logis-v2';
+const CACHE = 'logis-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()

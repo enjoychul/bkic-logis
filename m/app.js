@@ -6,21 +6,33 @@
   var $ = function (s) { return document.querySelector(s); };
   var data = null, evFilter = 'all';
 
+  // 어두운 바탕에서 잘 보이는 창고별 선 색 (PC 화면과 따로 정함)
+  var PALETTE = { la: '#38BDF8', lb: '#F5B942', ma: '#2DD4BF', mb: '#B79CFF' };
+  var DARK = { gridColor: '#1E3350', textColor: '#8FA3BA' };
+  var ICON = {
+    temp: '<path d="M10 3a2 2 0 0 0-2 2v6.5a3.5 3.5 0 1 0 4 0V5a2 2 0 0 0-2-2z"/>',
+    hum: '<path d="M10 3s5 5.2 5 8.6A5 5 0 0 1 5 11.6C5 8.2 10 3 10 3z"/>',
+    door: '<path d="M5 17V4h10v13M3 17h14M12 10.5v1"/>',
+    alarm: '<path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13zM8.5 17.5a1.6 1.6 0 0 0 3 0"/>'
+  };
+  function recolor(d) { d.warehouses.forEach(function (w) { w.color = PALETTE[w.id] || w.color; }); return d; }
+
   /* ---------- 조각 ---------- */
   function head(title, sub) {
     return '<div class="head"><div><h1>' + esc(title) + '</h1><p class="sub">' + esc(sub) + '</p></div>' +
       '<div class="meta"><span>' + hm(data.now) + ' 갱신</span></div></div>';
   }
-  function kpi(label, value, unit, sub, cls) {
-    return '<div class="panel kpi"><div class="k-label">' + label + '</div><div class="k-val ' + (cls || '') + '">' + value + '<span class="k-unit">' + unit + '</span></div><div class="k-sub">' + sub + '</div></div>';
+  function kpi(label, value, unit, sub, cls, icon) {
+    var ic = icon ? '<svg class="k-ic" viewBox="0 0 20 20" aria-hidden="true">' + ICON[icon] + '</svg>' : '';
+    return '<div class="panel kpi"><div class="k-label">' + ic + label + '</div><div class="k-val ' + (cls || '') + '">' + value + '<span class="k-unit">' + unit + '</span></div><div class="k-sub">' + sub + '</div></div>';
   }
   function whCard(w) {
     return '<a class="panel wh" href="#wh-' + w.id + '">' +
       '<div class="wh-top"><div><div class="wh-name">' + esc(w.name) + '</div><div class="k-sub">' + w.kind + ' · ' + w.zones.length + '구역</div></div>' + chip(w.level) + '</div>' +
-      '<div class="wh-nums"><div><div class="k-label">온도</div><div class="wh-num">' + f1(w.avgT) + '℃</div></div>' +
-      '<div><div class="k-label">습도</div><div class="wh-num">' + w.avgH + '%</div></div>' +
+      '<div class="wh-nums"><div><div class="k-label">온도</div><div class="wh-num c-temp">' + f1(w.avgT) + '℃</div></div>' +
+      '<div><div class="k-label">습도</div><div class="wh-num c-hum">' + w.avgH + '%</div></div>' +
       '<div><div class="k-label">문</div><div class="wh-door">' + w.doorText + '</div></div></div>' +
-      spark(w) + '<div class="k-sub">' + esc(w.note) + '</div></a>';
+      spark(w, true) + '<div class="k-sub">' + esc(w.note) + '</div></a>';
   }
   /* ---------- 화면 ---------- */
   function viewAll() {
@@ -30,16 +42,16 @@
     var h0 = ws[0].history;
     return head('전체 현황', '창고 ' + ws.length + '곳 · 센서 노드 ' + zones.length + '대 · 문 ' + doors + '개') +
       '<div class="grid kpis">' +
-      kpi('평균 온도', f1(mean(ws.map(function (w) { return w.avgT; }))), '℃', '관리 범위 ' + L.tempMin + '~' + L.tempMax + '℃') +
-      kpi('평균 습도', Math.round(mean(zones.map(function (z) { return z.h; }))), '%', '주의 ' + L.humWarn + '% · 경보 ' + L.humAlarm + '%') +
-      kpi('열린 문', open, ' / ' + doors + '개', L.doorWarnMin + '분 넘게 열린 문 ' + long + '개') +
-      kpi('지금 경보', alarm, '건', '주의 ' + warn + '건', alarm ? 'c-alarm' : '') +
+      kpi('평균 온도', f1(mean(ws.map(function (w) { return w.avgT; }))), '℃', '관리 범위 ' + L.tempMin + '~' + L.tempMax + '℃', 'c-temp', 'temp') +
+      kpi('평균 습도', Math.round(mean(zones.map(function (z) { return z.h; }))), '%', '주의 ' + L.humWarn + '% · 경보 ' + L.humAlarm + '%', 'c-hum', 'hum') +
+      kpi('열린 문', open, ' / ' + doors + '개', L.doorWarnMin + '분 넘게 열린 문 ' + long + '개', '', 'door') +
+      kpi('지금 경보', alarm, '건', '주의 ' + warn + '건', alarm ? 'c-alarm' : '', 'alarm') +
       '</div><div class="grid cards">' + ws.map(whCard).join('') + '</div>' +
       '<div class="row"><div class="panel grow2"><div class="p-head"><h2>24시간 습도 추이</h2><div class="legend">' +
       ws.map(function (w) { return '<span>' + swatch(w.color, w.dash) + w.short + '</span>'; }).join('') + '</div></div>' +
       chart({
-        label: '창고 ' + ws.length + '곳의 지난 24시간 평균 습도', w: 400, h: 210, t0: h0[0].ts, t1: h0[h0.length - 1].ts, L: [30, 90], Lunit: '%',
-        marks: [{ v: L.humWarn, color: '#8A5200', text: '주의' }, { v: L.humAlarm, color: '#A8231C', text: '경보' }],
+        label: '창고 ' + ws.length + '곳의 지난 24시간 평균 습도', w: 400, h: 210, gridColor: DARK.gridColor, textColor: DARK.textColor, t0: h0[0].ts, t1: h0[h0.length - 1].ts, L: [30, 90], Lunit: '%',
+        marks: [{ v: L.humWarn, color: '#FBBF24', text: '주의' }, { v: L.humAlarm, color: '#FF8A7E', text: '경보' }],
         lines: ws.map(function (w) { return { pts: w.history.map(function (p) { return [p.ts, p.h]; }), color: w.color, dash: w.dash, width: w.level === 'alarm' ? 2.5 : 2 }; })
       }) + '</div><div class="panel grow1"><div class="p-head"><h2>최근 기록</h2><a class="more" href="#events">모두 보기</a></div>' + eventRows(data.events.slice(0, 6)) + '</div></div>';
   }
@@ -63,17 +75,17 @@
     return head(w.name, w.kind + ' · 센서 노드 ' + w.zones.length + '대 · 문 ' + w.doors.length + '개') +
       '<div class="grid kpis">' +
       '<div class="panel kpi"><div class="k-label">상태</div><div class="k-state">' + chip(w.level, true) + '</div><div class="k-sub">' + esc(w.note) + '</div></div>' +
-      kpi('온도 (평균)', f1(w.avgT), '℃', '구역별 ' + f1(w.minT) + '~' + f1(w.maxT) + '℃') +
-      kpi('습도 (평균)', w.avgH, '%', '최고 ' + w.maxZ.name + ' ' + w.maxZ.h + '%') +
-      kpi('열린 문', w.openN, ' / ' + w.doors.length + '개', L.doorWarnMin + '분 넘으면 주의') +
+      kpi('온도 (평균)', f1(w.avgT), '℃', '구역별 ' + f1(w.minT) + '~' + f1(w.maxT) + '℃', 'c-temp', 'temp') +
+      kpi('습도 (평균)', w.avgH, '%', '최고 ' + w.maxZ.name + ' ' + w.maxZ.h + '%', 'c-hum', 'hum') +
+      kpi('열린 문', w.openN, ' / ' + w.doors.length + '개', L.doorWarnMin + '분 넘으면 주의', '', 'door') +
       '</div><div class="row"><div class="panel grow2"><div class="p-head"><h2>구역별 습도 지도</h2></div><div class="zmap">' +
       w.zones.map(function (z) { return '<div class="zone ' + zoneClass(z.h) + '"><div class="z-n">' + z.name + '</div><div class="z-h">' + z.h + '%</div><div class="z-t">' + f1(z.t) + '℃</div></div>'; }).join('') +
       '</div><div class="legend zl"><span><i class="z1"></i>50% 미만</span><span><i class="z2"></i>50~57%</span><span><i class="z3"></i>58~' + (L.humWarn - 1) + '%</span><span><i class="z4"></i>' + L.humWarn + '~' + (L.humAlarm - 1) + '% 주의</span><span><i class="z5"></i>' + L.humAlarm + '% 이상 경보</span></div></div>' +
       '<div class="panel grow1"><div class="p-head"><h2>문 개폐</h2></div>' + doors + '</div></div>' +
-      '<div class="row"><div class="panel grow2"><div class="p-head"><h2>24시간 추이</h2><div class="legend"><span>' + swatch('#1F5EFF', '') + '습도 % (왼쪽 눈금)</span><span>' + swatch('#C2410C', '6 4') + '온도 ℃ (오른쪽 눈금)</span></div></div>' +
+      '<div class="row"><div class="panel grow2"><div class="p-head"><h2>24시간 추이</h2><div class="legend"><span>' + swatch('#38BDF8', '') + '습도 % (왼쪽 눈금)</span><span>' + swatch('#F5B942', '6 4') + '온도 ℃ (오른쪽 눈금)</span></div></div>' +
       chart({
-        label: w.name + '의 지난 24시간 평균 습도와 온도', w: 400, h: 210, t0: h[0].ts, t1: h[h.length - 1].ts, L: [30, 90], Lunit: '%', R: [0, 30], Runit: '℃',
-        lines: [{ pts: h.map(function (p) { return [p.ts, p.h]; }), color: '#1F5EFF', width: 2.5 }, { pts: h.map(function (p) { return [p.ts, p.t]; }), color: '#C2410C', dash: '6 4', axis: 'R' }]
+        label: w.name + '의 지난 24시간 평균 습도와 온도', w: 400, h: 210, gridColor: DARK.gridColor, textColor: DARK.textColor, t0: h[0].ts, t1: h[h.length - 1].ts, L: [30, 90], Lunit: '%', R: [0, 30], Runit: '℃',
+        lines: [{ pts: h.map(function (p) { return [p.ts, p.h]; }), color: '#38BDF8', width: 2.5, fill: true }, { pts: h.map(function (p) { return [p.ts, p.t]; }), color: '#F5B942', dash: '6 4', axis: 'R' }]
       }) + '</div><div class="panel grow1"><div class="p-head"><h2>경보 기준</h2></div>' +
       '<div class="lim"><span>습도 주의</span><b class="c-warn">' + L.humWarn + '% 이상</b></div><div class="lim"><span>습도 경보</span><b class="c-alarm">' + L.humAlarm + '% 이상</b></div>' +
       '<div class="lim"><span>온도 관리 범위</span><b>' + L.tempMin + '~' + L.tempMax + '℃</b></div><div class="lim"><span>문 열림 주의</span><b>' + L.doorWarnMin + '분 넘게 열림</b></div></div></div>' +
@@ -124,7 +136,7 @@
   }
 
   function refresh() {
-    return window.LogisData.load().then(function (d) { data = derive(d); render(); })
+    return window.LogisData.load().then(function (d) { data = recolor(derive(d)); render(); })
       .catch(function (err) { $('#main').innerHTML = '<div class="panel soon"><h2>데이터를 불러오지 못했습니다</h2><p>잠시 뒤 자동으로 다시 시도합니다.</p></div>'; if (window.console) console.error(err); });
   }
 

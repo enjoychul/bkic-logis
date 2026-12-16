@@ -49,9 +49,9 @@
     var x = function (ts) { return X0 + (ts - t0) / (t1 - t0) * (X1 - X0); };
     var y = function (v, r) { v = Math.max(r[0], Math.min(r[1], v)); return Y0 - (v - r[0]) / (r[1] - r[0]) * (Y0 - Y1); };
     var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">';
-    s += '<g stroke="#E6EBF2">';
+    s += '<g stroke="' + (o.gridColor || '#E6EBF2') + '">';
     for (var i = 0; i < 4; i++) { var gy = Y0 - i * (Y0 - Y1) / 3; s += '<line x1="' + X0 + '" y1="' + gy.toFixed(1) + '" x2="' + X1 + '" y2="' + gy.toFixed(1) + '"/>'; }
-    s += '</g><g font-size="11" fill="#4A5B70">';
+    s += '</g><g font-size="11" fill="' + (o.textColor || '#4A5B70') + '">';
     for (i = 0; i < 4; i++) {
       var ly = (Y0 - i * (Y0 - Y1) / 3 + 4).toFixed(1);
       s += '<text x="36" y="' + ly + '" text-anchor="end">' + Math.round(o.L[0] + i * (o.L[1] - o.L[0]) / 3) + o.Lunit + '</text>';
@@ -70,14 +70,20 @@
     o.lines.forEach(function (ln) {
       var r = ln.axis === 'R' ? o.R : o.L;
       var p = ln.pts.map(function (q) { return x(q[0]).toFixed(1) + ',' + y(q[1], r).toFixed(1); }).join(' ');
+      if (ln.fill) s += areaFill(ln.color, p + ' ' + X1 + ',' + Y0 + ' ' + X0 + ',' + Y0);
       s += '<polyline points="' + p + '" fill="none" stroke="' + ln.color + '" stroke-width="' + (ln.width || 2) + '"' + (ln.dash ? ' stroke-dasharray="' + ln.dash + '"' : '') + ' stroke-linejoin="round"/>';
     });
     return s + '</svg>';
   }
-  function spark(w) {
+  var gradSeq = 0;
+  function areaFill(color, points) { // 선 아래를 위에서 아래로 옅어지게 채움
+    var id = 'lg' + (++gradSeq);
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity="0.32"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs><polygon points="' + points + '" fill="url(#' + id + ')"/>';
+  }
+  function spark(w, area) {
     var a = w.history.map(function (p) { return p.h; }), lo = Math.min.apply(null, a), hi = Math.max.apply(null, a);
     var p = a.map(function (v, i) { return (i * 120 / (a.length - 1)).toFixed(1) + ',' + (28 - (v - lo) / ((hi - lo) || 1) * 24).toFixed(1); }).join(' ');
-    return '<svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + p + '" fill="none" stroke="' + w.color + '" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+    return '<svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true">' + (area ? areaFill(w.color, p + ' 120,32 0,32') : '') + '<polyline points="' + p + '" fill="none" stroke="' + w.color + '" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
   }
   function swatch(color, dash) { return '<svg class="sw" viewBox="0 0 18 4" aria-hidden="true"><line x1="0" y1="2" x2="18" y2="2" stroke="' + color + '" stroke-width="3"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/></svg>'; }
 
