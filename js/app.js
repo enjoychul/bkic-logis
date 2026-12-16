@@ -99,7 +99,7 @@
       '<div class="n-group"><div class="n-title">현황</div>' + item('all', '전체 현황') + ws.map(function (w) { return item('wh-' + w.id, w.name, w.level); }).join('') + '</div>' +
       '<div class="n-group"><div class="n-title">기록</div>' + item('events', '경보 이력') + '</div>' +
       '<div class="n-group"><div class="n-title">다음 단계 (예정)</div><span class="n-off">센서 관리</span><span class="n-off">리포트</span><span class="n-off">설정</span></div>' +
-      '<div class="n-foot"><a class="n-link" href="m/" data-view="m">휴대폰 화면 보기</a><div>BKIC · 문의 jcgu99@bkic.kr</div></div>';
+      '<div class="n-foot"><a class="n-link" href="../m/" data-view="m">휴대폰 화면 보기</a><div>BKIC · 문의 jcgu99@bkic.kr</div></div>';
   }
 
   function render() {

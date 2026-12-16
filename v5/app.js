@@ -64,7 +64,7 @@
     /* 위 막대 */
     $('#top').innerHTML =
       '<span class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 23 7.5v11L13 24 3 18.5v-11z" fill="none" stroke="#35D6FF" stroke-width="1.8"/><path d="M8 11h10M8 15h10M10 11v8M16 11v8" stroke="#35D6FF" stroke-width="1.4"/></svg>LOGIS <small>창고 환경 관제</small></span>' +
-      '<nav class="menu" aria-label="화면"><a href="./" aria-current="page">관제 화면</a><a href="../v3/">창고별 보기</a><a href="../v4/">3D 보기</a><a href="../m/">휴대폰 화면</a></nav>' +
+      '<nav class="menu" aria-label="화면"><a href="../" aria-current="page">관제 화면</a><a href="../v3/">창고별 보기</a><a href="../v4/">3D 보기</a><a href="../m/">휴대폰 화면</a></nav>' +
       '<span class="link"><i></i>LoRa 게이트웨이 연결 · 노드 ' + online + '/' + nodes.length + ' 응답 · 가상 데이터</span>' +
       '<span class="clock"><b>' + hm(data.now) + '</b><span>' + d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + ' (' + DAYS[d.getDay()] + ')</span></span>';
 
