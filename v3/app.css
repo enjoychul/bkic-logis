@@ -25,7 +25,7 @@ a:hover { color: #fff; }
 /* 무대 */
 .stage { flex: 1; min-height: 0; display: flex; }
 .scene { flex: 1; min-width: 0; position: relative; background: radial-gradient(ellipse at 45% 40%, #0D1630 0%, var(--bg) 70%); }
-.scene svg { display: block; width: 100%; height: 100%; }
+.scene > svg { display: block; width: 100%; height: 100%; }
 .s-title { position: absolute; left: 22px; top: 18px; pointer-events: none; }
 .s-title h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
 .s-title p { margin: 4px 0 0; font-size: 13.5px; color: var(--ink2); }
@@ -97,4 +97,41 @@ button.row:hover { background: #0F1832; }
 .edot.warn { background: var(--yellow); border-color: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
 .edot.alarm { background: var(--pink); border-color: var(--pink); box-shadow: 0 0 6px var(--pink); }
 @media (max-width: 1180px) { .panel { width: 380px; } }
-@media (max-width: 1180px) { @media (max-width: 900px) { .panel { width: 100%; } }
+@media (max-width: 900px) { .panel { width: 100%; } }
+
+/* LCD 화면 (Edge AI 게이트웨이): 보드 LCD 의 남보라 바탕과 색을 따르고, 그라데이션 없이 평평하게 칠한다 */
+.lcd { position: absolute; right: 18px; top: 14px; width: 384px; background: #17163C; border: 1px solid #3A3880; border-radius: 10px; padding: 10px 12px 8px; color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.35; }
+.l-top { display: flex; align-items: center; gap: 7px; padding: 0 2px 7px; }
+.l-time { font-size: 11px; color: #B9B6E6; }
+.l-name { font-size: 14px; font-weight: 800; margin-left: auto; letter-spacing: -0.01em; }
+.l-gw { font-size: 12.5px; font-weight: 700; color: #4FE3F5; }
+.l-ic { display: inline-flex; align-items: center; gap: 5px; }
+.l-ic svg { width: 16px; height: 16px; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.l-chip { font-size: 10px; font-weight: 800; border: 1.5px solid; border-radius: 4px; padding: 0 3px; line-height: 14px; box-shadow: 0 0 8px currentColor; }
+.l-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px; }
+.l-left, .l-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.l-card { background: #26245A; border: 1.5px solid #3A3880; border-radius: 8px; padding: 5px 9px; min-width: 0; }
+.l-right .l-card { flex: 1; }
+.l-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.l-row b { font-size: 12.5px; font-weight: 700; }
+.l-k { font-size: 10.5px; color: #B9B6E6; letter-spacing: 0.02em; }
+.l-s { font-size: 11px; color: #B9B6E6; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l-out { font-size: 10.5px; color: #FFC23C; border: 1px solid #5A58A6; border-radius: 999px; padding: 0 7px; }
+.l-big { flex: 1.25; display: flex; flex-direction: column; justify-content: space-between; }
+.l-num { font-size: 52px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; text-align: center; }
+.l-num small { font-size: 19px; font-weight: 700; margin-left: 2px; letter-spacing: 0; }
+.l-pill { font-size: 11px; font-weight: 800; border: 1.5px solid; border-radius: 999px; padding: 0 9px; }
+.l-trend { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.l-mm { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.l-tr { display: flex; flex-direction: column; border-left: 1px solid #3A3880; padding-left: 10px; min-width: 0; }
+.l-tr svg { flex: 1; width: 100%; min-height: 36px; display: block; margin-top: 2px; }
+.l-v { font-size: 16px; font-weight: 800; }
+.l-lv { font-size: 11.5px; font-weight: 800; }
+.l-tog { font-size: 10px; font-weight: 800; color: #B9B6E6; border: 1.5px solid #5A58A6; border-radius: 999px; padding: 1px 9px; }
+.l-bar { height: 4px; background: #3A3880; border-radius: 2px; margin-top: 5px; }
+.l-bar i { display: block; height: 100%; background: #4FE3F5; border-radius: 2px; }
+.l-ring { width: 36px; height: 36px; flex: none; }
+.l-ring text { font-size: 14px; font-weight: 800; fill: #fff; }
+.l-cap { font-size: 10px; color: #8E8BC4; text-align: right; padding: 5px 2px 0; }
+@media (max-width: 1320px) { .lcd { transform: scale(0.82); transform-origin: top right; } }
+@media (max-width: 900px) { .lcd { position: static; transform: none; width: auto; margin: 12px; } .scene { height: auto; min-height: 0; } .scene svg { height: 70vw; min-height: 320px; } .s-title, .key { position: static; padding: 12px 16px 0; max-width: none; } }
