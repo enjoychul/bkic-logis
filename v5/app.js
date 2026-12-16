@@ -88,27 +88,10 @@
       '<div class="card grow"><div class="hd"><b>문 개폐</b><span>' + L.doorWarnMin + '분 넘으면 주의</span></div><div class="body">' + dr + '</div></div>';
 
     /* 가운데: 원 둘레 · 지표 */
-    var hArc = Math.max(0, Math.min(1, (w.avgH - 30) / 60)), aArc = ai.score / 100, ticks = '', i;
-    for (i = 0; i < 120; i++) {
-      var a = i * 3, big = i % 10 === 0, p1 = polar(big ? 468 : 474, a), p2 = polar(482, a);
-      ticks += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="' + (big ? '#3C6BC0' : '#1D3A70') + '" stroke-width="' + (big ? 2 : 1.2) + '"/>';
-    }
-    var hc = S[w.maxZ.level], ac = S[ai.lv], ph = polar(496, 210 + 120 * hArc), pa = polar(496, 150 - 120 * aArc);
+    // 원 둘레: 가는 선 하나와 천천히 도는 점선 하나만 (화려한 눈금·호는 뺌)
     $('#rings').innerHTML = '<svg viewBox="0 0 1000 1000" aria-hidden="true">' +
-      '<circle cx="500" cy="500" r="468" fill="none" stroke="#183466" stroke-width="1.5"/>' +
-      '<circle cx="500" cy="500" r="438" fill="none" stroke="#1E4A8C" stroke-width="2"/>' + ticks +
-      '<g class="spin"><circle cx="500" cy="500" r="452" fill="none" stroke="#2A63B8" stroke-width="1.5" stroke-dasharray="3 14"/>' +
-      '<path d="' + arcPath(452, 20, 70) + '" fill="none" stroke="#35D6FF" stroke-opacity=".55" stroke-width="3"/><path d="' + arcPath(452, 200, 230) + '" fill="none" stroke="#35D6FF" stroke-opacity=".35" stroke-width="3"/></g>' +
-      '<g class="spin rev"><circle cx="500" cy="500" r="490" fill="none" stroke="#14305E" stroke-width="1" stroke-dasharray="40 10 4 10"/></g>' +
-      // 왼쪽 아래 호: 평균 습도 (30~90%), 오른쪽 아래 호: AI 건강 점수
-      '<path d="' + arcPath(496, 210, 330) + '" fill="none" stroke="#14295A" stroke-width="8" stroke-linecap="round"/>' +
-      '<path d="' + arcPath(496, 210, 210 + 120 * hArc + 0.01) + '" fill="none" stroke="' + hc + '" stroke-width="8" stroke-linecap="round"/>' +
-      '<path d="' + arcPath(496, 30, 150) + '" fill="none" stroke="#14295A" stroke-width="8" stroke-linecap="round"/>' +
-      '<path d="' + arcPath(496, 150 - 120 * aArc - 0.01, 150) + '" fill="none" stroke="' + ac + '" stroke-width="8" stroke-linecap="round"/>' +
-      '<circle cx="' + ph[0].toFixed(1) + '" cy="' + ph[1].toFixed(1) + '" r="9" fill="' + hc + '"/><circle cx="' + pa[0].toFixed(1) + '" cy="' + pa[1].toFixed(1) + '" r="9" fill="' + ac + '"/>' +
-      '<text x="' + polar(530, 216)[0].toFixed(0) + '" y="' + polar(530, 216)[1].toFixed(0) + '" fill="#A9B9DE" font-size="22" text-anchor="end">습도 ' + w.avgH + '%</text>' +
-      '<text x="' + polar(530, 144)[0].toFixed(0) + '" y="' + polar(530, 144)[1].toFixed(0) + '" fill="#A9B9DE" font-size="22">AI 건강 ' + ai.score + '</text>' +
-      '</svg>';
+      '<circle cx="500" cy="500" r="438" fill="none" stroke="#1E4A8C" stroke-width="1.5"/>' +
+      '<g class="spin"><circle cx="500" cy="500" r="462" fill="none" stroke="#2A63B8" stroke-width="1.6" stroke-dasharray="3 14"/></g></svg>';
 
     var kpi = function (pos, k, n, unit, cls, sp, s) {
       return '<div class="kpi" style="' + pos + '"><div class="k">' + k + '</div><div class="n ' + (cls || '') + '">' + n + '<small>' + unit + '</small></div>' + (sp || '') + (s ? '<div class="s">' + s + '</div>' : '') + '</div>';
@@ -125,12 +108,11 @@
     if (window.Wh3D) window.Wh3D.update(w, sel); else window.Wh3DPending = [w, sel];
 
     /* 가운데 아래: 창고별 24시간 · 구역 상태 비율 */
-    var h0 = ws[0].history;
-    var trend = C.chart({
-      label: '창고별 지난 24시간 평균 습도', w: 720, h: 170, t0: h0[0].ts, t1: h0[h0.length - 1].ts, L: [30, 90], Lunit: '%', gridColor: '#15284F', textColor: '#7186B5',
+    trendArgs = {
+      label: '창고별 지난 24시간 평균 습도', t0: ws[0].history[0].ts, t1: ws[0].history[ws[0].history.length - 1].ts, L: [30, 90], Lunit: '%', gridColor: '#15284F', textColor: '#7186B5',
       marks: [{ v: L.humWarn, color: '#FFD23F', text: '주의' }, { v: L.humAlarm, color: '#FF5FA2', text: '경보' }],
       lines: ws.map(function (x) { return { pts: x.history.map(function (q) { return [q.ts, q.h]; }), color: WC[x.id], width: x.id === w.id ? 2.6 : 1.4, fill: x.id === w.id }; })
-    });
+    };
     var tot = zones.length, C2 = 2 * Math.PI * 56, off = 0, segs = '';
     ['ok', 'warn', 'alarm'].forEach(function (k) {
       var len = C2 * cnt[k] / tot; if (!len) return;
@@ -139,7 +121,7 @@
     });
     $('#lower').innerHTML =
       '<div class="card"><div class="hd"><b>창고별 습도 24시간</b><span>15분 평균</span></div><div class="legend">' +
-      ws.map(function (x) { return '<span><i style="background:' + WC[x.id] + '"></i>' + esc(x.name) + '</span>'; }).join('') + '</div>' + trend + '</div>' +
+      ws.map(function (x) { return '<span><i style="background:' + WC[x.id] + '"></i>' + esc(x.name) + '</span>'; }).join('') + '</div><div class="cbox" id="cbox"></div></div>' +
       '<div class="card"><div class="hd"><b>구역 상태</b><span>전체 ' + tot + '곳</span></div><div class="donut">' +
       '<svg viewBox="0 0 148 148" role="img" aria-label="구역 상태 비율: 정상 ' + cnt.ok + ', 주의 ' + cnt.warn + ', 경보 ' + cnt.alarm + '"><circle cx="74" cy="74" r="56" fill="none" stroke="#12244B" stroke-width="16"/>' + segs +
       '<text x="74" y="74" text-anchor="middle" font-size="28" font-weight="800" fill="#fff">' + Math.round(cnt.ok / tot * 100) + '%</text><text x="74" y="94" text-anchor="middle" font-size="12" fill="#7186B5">정상 구역</text></svg>' +
@@ -165,7 +147,18 @@
       '<div class="card"><div class="hd"><b>센서 노드 · ' + esc(w.short) + '</b><span>배터리 · 신호 dBm</span></div>' + nds + '</div>' +
       '<div class="card grow"><div class="hd"><b>실시간 기록</b><span>모든 창고</span></div><div class="body">' + logs + '</div></div>';
     document.title = w.name + ' · 창고 환경 관제';
+    drawTrend();
   }
+  /* 24시간 그래프를 칸 크기에 맞춰 그림 (글자 크기는 그대로, 그래프만 늘어남) */
+  var trendArgs = null;
+  function drawTrend() {
+    var box = document.getElementById('cbox'); if (!box || !trendArgs) return;
+    var r = box.getBoundingClientRect(); if (r.width < 50 || r.height < 50) return;
+    trendArgs.w = Math.round(r.width); trendArgs.h = Math.round(r.height);
+    box.innerHTML = C.chart(trendArgs);
+  }
+  var rt = null;
+  new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(drawTrend, 80); }).observe(document.getElementById('lower'));
 
   function refresh() {
     return window.LogisData.load().then(function (d) { data = derive(d); render(); })

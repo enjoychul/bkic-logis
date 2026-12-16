@@ -68,12 +68,11 @@ button { font: inherit; color: inherit; }
 .mid { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
 .stage { position: relative; flex: 1; min-height: 340px; }
 .orb { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); height: 100%; aspect-ratio: 1; max-width: 100%; }
-#gl { position: absolute; inset: 6.5%; border-radius: 50%; overflow: hidden; clip-path: circle(50%); background: #061024; }
+#gl { position: absolute; inset: 6.8%; border-radius: 50%; overflow: hidden; clip-path: circle(50%); background: #061024; }
 #gl canvas { display: block; }
 #rings { position: absolute; inset: 0; pointer-events: none; }
 #rings svg { width: 100%; height: 100%; overflow: visible; }
 .spin { transform-origin: 500px 500px; animation: spin 60s linear infinite; }
-.spin.rev { animation-duration: 90s; animation-direction: reverse; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .l2d { position: absolute; inset: 0; }
 .lbl3 { font-size: 12px; font-weight: 700; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px #061024, 0 0 3px #061024, 0 0 6px #061024; }
@@ -98,9 +97,10 @@ button { font: inherit; color: inherit; }
 .k-btns button[aria-pressed="true"] { color: #fff; border-color: var(--ok); }
 
 /* 아래 두 칸 */
-.lower { flex: none; height: 232px; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px; }
+.lower { flex: none; height: 250px; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px; }
 .lower .card { display: flex; flex-direction: column; }
-.chart { width: 100%; height: auto; display: block; }
+.cbox { flex: 1; min-height: 0; margin-top: 4px; }
+.cbox .chart { width: 100%; height: 100%; display: block; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink2); margin-top: -2px; }
 .legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; border-radius: 2px; }
 .donut { display: grid; grid-template-columns: 148px 1fr; align-items: center; gap: 14px; flex: 1; }
@@ -139,6 +139,7 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 @media (max-width: 1280px) { .grid { grid-template-columns: 270px minmax(0, 1fr) 300px; } .kpi { width: 132px; } .kpi .n { font-size: 21px; } }
 @media (max-width: 1080px) {
+  .cbox { height: 220px; flex: none; }
   .grid { grid-template-columns: 1fr; height: auto; }
   .stage { min-height: 0; height: 92vw; max-height: 640px; }
   .lower { height: auto; grid-template-columns: 1fr; }
