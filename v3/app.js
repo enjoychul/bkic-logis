@@ -3,7 +3,8 @@
   'use strict';
   var C = window.LogisCore, CFG = C.CFG, L = C.L, ST = C.ST, esc = C.esc, hm = C.hm, f1 = C.f1, derive = C.derive;
   var $ = function (s) { return document.querySelector(s); };
-  var data = null, sel = -1, lastWh = '';
+  var data = null, sel = -1, lastWh = '', cols = '2';
+  try { cols = localStorage.getItem('logis-v3-cols') || '2'; } catch (e) {}
   var COL = { ok: '#35D6FF', warn: '#FFD23F', alarm: '#FF5FA2' }, GREEN = '#39E58C', RACK = '#9FB8FF';
   var GLOW = { ok: 'glow-c', warn: 'glow-y', alarm: 'glow-p' };
 
@@ -37,7 +38,7 @@
   }
 
   function scene(w) {
-    var cols = w.zones.length > 4 ? 4 : 2, rows = Math.ceil(w.zones.length / cols), W = cols * ZX, D = rows * ZY, M = 7, i;
+    var cols = w.zones.length > 4 ? 4 : 2, rows = Math.ceil(w.zones.length / cols), W = cols * ZX, D = rows * ZY, M = 4, i;
     var s = '', objs = [], labels = '';
 
     // 바닥 눈금
@@ -111,7 +112,7 @@
     if (w.id !== lastWh) { sel = -1; lastWh = w.id; }
     $('#bar').innerHTML = '<span class="b-name">창고 환경 모니터링</span><span class="b-tag">입체 보기 시안</span><nav class="whs" aria-label="창고">' +
       data.warehouses.map(function (x) { return '<a class="wh-t" href="#wh-' + x.id + '"' + (x.id === w.id ? ' aria-current="page"' : '') + '><span class="dot ' + (x.level === 'ok' ? '' : x.level) + '"></span>' + esc(x.name) + '</a>'; }).join('') +
-      '</nav><span class="bar-r"><span>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hm(data.now) + ' · 데모 · 가상 데이터</span><a href="../v2/">표 화면</a><a href="../m/">휴대폰 화면</a></span>';
+      '</nav><span class="bar-r"><span class="seg" role="group" aria-label="오른쪽 목록 단 수"><button data-cols="1" aria-pressed="' + (cols === '1') + '">1단</button><button data-cols="2" aria-pressed="' + (cols === '2') + '">2단</button></span><span>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hm(data.now) + ' · 데모 · 가상 데이터</span><a href="../v2/">표 화면</a><a href="../m/">휴대폰 화면</a></span>';
     $('#scene').innerHTML = scene(w) +
       '<div class="s-title"><h1>' + esc(w.name) + '</h1><p><span class="st ' + w.level + '">' + ST[w.level] + '</span> · ' + esc(w.note) + '</p></div>' +
       '<div class="key"><span><i style="border-color:#35D6FF;background:rgba(53,214,255,.18)"></i>습도 정상 (진할수록 습함)</span><span><i style="border-color:#FFD23F;background:rgba(255,210,63,.3)"></i>주의 ' + L.humWarn + '% 이상</span><span><i style="border-color:#FF5FA2;background:rgba(255,95,162,.4)"></i>경보 ' + L.humAlarm + '% 이상</span><span><i style="border-color:#9FB8FF"></i>랙</span><span><i style="border-color:#35D6FF;border-radius:50%;background:#35D6FF"></i>센서</span><span><i style="border-color:#39E58C"></i>벽</span><span>구역을 누르면 값을 볼 수 있습니다</span></div>';
@@ -125,13 +126,27 @@
     var nrows = w.zones.map(function (z) {
       return '<div class="row"><span>' + z.node.id + '</span><span class="bar-t"><i class="c" style="width:' + z.node.bat + '%"></i></span><span class="v dim">' + z.node.bat + '% · ' + z.node.rssi + 'dBm</span></div>';
     }).join('');
+    var hist = w.history;
+    var trend = C.chart({
+      label: w.name + ' 지난 24시간 평균 습도', w: 300, h: 150, t0: hist[0].ts, t1: hist[hist.length - 1].ts, L: [30, 90], Lunit: '', gridColor: '#1A2850', textColor: '#8496C4',
+      marks: [{ v: L.humWarn, color: '#FFD23F', text: '주의' }, { v: L.humAlarm, color: '#FF5FA2', text: '경보' }],
+      lines: [{ pts: hist.map(function (q) { return [q.ts, q.h]; }), color: '#35D6FF', width: 2, fill: true }]
+    });
+    var evs = data.events.filter(function (e) { return e.wh === w.id; }).slice(0, 7).map(function (e) {
+      return '<div class="erow"><span class="et">' + hm(e.ts) + '</span><span class="edot ' + (e.level === 'info' ? '' : e.level) + '"></span><span class="ex">' + esc(e.text) + '</span></div>';
+    }).join('') || '<p class="note">기록이 없습니다.</p>';
+    document.body.className = cols === '2' ? 'two' : '';
     $('#panel').innerHTML =
+      '<div class="pcol">' +
       '<div class="sec-h"><b>지금 값</b><span>' + w.kind + ' · 센서 ' + w.zones.length + '대</span></div>' +
       '<div class="sum"><div><b class="c-hum">' + w.avgH + '<small>%</small></b><span>습도 평균</span></div><div><b class="c-temp">' + f1(w.avgT) + '<small>℃</small></b><span>온도 평균</span></div><div><b>' + w.openN + '<small>/' + w.doors.length + '</small></b><span>열린 문</span></div></div>' +
       '<div class="sec-h"><b>구역 습도</b><span>눈금선: 주의 ' + L.humWarn + ' · 경보 ' + L.humAlarm + '</span></div>' + zrows +
+      '<div class="sec-h"><b>24시간 습도</b><span>평균, %</span></div><div class="tr">' + trend + '</div>' +
+      '</div><div class="pcol">' +
       '<div class="sec-h"><b>문</b><span>' + L.doorWarnMin + '분 넘으면 주의</span></div>' + drows +
       '<div class="sec-h"><b>센서 노드</b><span>배터리 · 신호</span></div>' + nrows +
-      '<p class="note">건물 크기와 랙·문 위치는 시안용으로 임의로 놓았습니다.</p>';
+      '<div class="sec-h"><b>최근 기록</b><span>이 창고</span></div>' + evs +
+      '<p class="note">건물 크기와 랙·문 위치는 시안용으로 임의로 놓았습니다.</p></div>';
     document.title = w.name + ' · 창고 입체 보기 시안';
   }
   function refresh() {
@@ -140,6 +155,8 @@
   }
   window.addEventListener('hashchange', render);
   document.addEventListener('click', function (e) {
+    var cb = e.target.closest ? e.target.closest('[data-cols]') : null;
+    if (cb) { cols = cb.getAttribute('data-cols'); try { localStorage.setItem('logis-v3-cols', cols); } catch (err) {} render(); return; }
     var z = e.target.closest ? e.target.closest('[data-z]') : null;
     if (!z) return;
     var k = Number(z.getAttribute('data-z')); sel = sel === k ? -1 : k; render();
