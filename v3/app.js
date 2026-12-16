@@ -29,12 +29,32 @@
       face([[x1, y1, z2], [x2, y1, z2], [x2, y2, z2], [x1, y2, z2]], col, fo * 1.5, 0.9) + '</g>';
   }
   function textW(t) { var w = 14; for (var i = 0; i < t.length; i++) w += t.charCodeAt(i) > 0x2E7F ? 11.6 : 6.6; return w; }
-  /* 이름표: 기준점 위(up=true)나 아래에 붙인다 */
+  /* 이름표: 상자 없이 글자만. 기준점 위(up=true)나 아래에 붙인다 */
   function label(q, text, col, up, strong, zi) {
-    var w = textW(text), h = 20, x = q[0] - w / 2, y = up ? q[1] - 34 : q[1] + 10;
-    return '<g class="lbl' + (zi >= 0 ? ' zone' : '') + '"' + (zi >= 0 ? ' data-z="' + zi + '"' : ' pointer-events="none"') + '>' + (up ? '<line x1="' + q[0].toFixed(1) + '" y1="' + (q[1] - 5).toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + (y + h).toFixed(1) + '" stroke="' + col + '" stroke-opacity="0.7"/>' : '') +
-      '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="2" stroke="' + col + '" stroke-width="' + (strong ? 2 : 1) + '"/>' +
-      '<text x="' + q[0].toFixed(1) + '" y="' + (y + 14).toFixed(1) + '" text-anchor="middle">' + esc(text) + '</text></g>';
+    var y = up ? q[1] - 16 : q[1] + 22;
+    return '<text class="lbl' + (zi >= 0 ? ' zone' : '') + (strong ? ' on' : '') + '"' + (zi >= 0 ? ' data-z="' + zi + '"' : ' pointer-events="none"') + ' x="' + q[0].toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="middle" fill="' + col + '">' + esc(text) + '</text>';
+  }
+  /* 솔리드 면: 윗면은 밝게, 옆면은 어둡게 칠해 덩어리로 보이게 */
+  function mix(hex, f) {
+    var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255], bg = [6, 10, 22];
+    return 'rgb(' + c.map(function (v, i) { return Math.round(bg[i] + (v - bg[i]) * f); }).join(',') + ')';
+  }
+  function sface(pts, fill, stroke) {
+    return '<polygon points="' + pts.map(function (q) { return p(q[0], q[1], q[2]); }).join(' ') + '" fill="' + fill + '" stroke="' + stroke + '" stroke-opacity="0.9" stroke-width="0.8" stroke-linejoin="round"/>';
+  }
+  function solid(x1, y1, z1, x2, y2, z2, col, cls) {
+    return '<g' + (cls ? ' class="' + cls + '"' : '') + '>' +
+      sface([[x1, y2, z1], [x2, y2, z1], [x2, y2, z2], [x1, y2, z2]], mix(col, 0.42), col) +
+      sface([[x2, y1, z1], [x2, y2, z1], [x2, y2, z2], [x2, y1, z2]], mix(col, 0.62), col) +
+      sface([[x1, y1, z2], [x2, y1, z2], [x2, y2, z2], [x1, y2, z2]], mix(col, 0.92), col) + '</g>';
+  }
+  /* 센서: 기둥 위 원통. 깜빡이고 둥근 물결이 퍼져서 작동 중임을 보여 준다 */
+  function sensor(q, col, level, k) {
+    var x = q[0].toFixed(1), y = q[1], cls = level !== 'ok' ? ' fast' : '', delay = ' style="animation-delay:' + ((k * 0.37) % 2.4).toFixed(2) + 's"';
+    return '<g class="' + GLOW[level] + '">' +
+      '<ellipse class="ping' + cls + '"' + delay + ' cx="' + x + '" cy="' + (y - 5).toFixed(1) + '" rx="6" ry="3.4" fill="none" stroke="' + col + '" stroke-width="1.2"/>' +
+      '<g class="blink' + cls + '"' + delay + '><path d="M' + (q[0] - 6).toFixed(1) + ' ' + (y - 5).toFixed(1) + 'v5a6 3.4 0 0 0 12 0v-5z" fill="' + mix(col, 0.6) + '"/>' +
+      '<ellipse cx="' + x + '" cy="' + (y - 5).toFixed(1) + '" rx="6" ry="3.4" fill="' + col + '"/></g></g>';
   }
 
   function scene(w) {
@@ -45,18 +65,22 @@
     for (i = -M; i <= W + M; i += 2) s += seg([i, -M, 0], [i, D + M + 9, 0], '#1B2B5E', i % 6 === 0 ? 0.75 : 0.4);
     for (i = -M; i <= D + M + 9; i += 2) s += seg([-M, i, 0], [W + M, i, 0], '#1B2B5E', i % 6 === 0 ? 0.75 : 0.4);
 
+    // 바닥 받침: 솔리드 면
+    s += sface([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], mix(COL.ok, 0.1), GREEN) +
+      sface([[0, D, -0.9], [W, D, -0.9], [W, D, 0], [0, D, 0]], mix(GREEN, 0.24), GREEN) + sface([[W, 0, -0.9], [W, D, -0.9], [W, D, 0], [W, 0, 0]], mix(GREEN, 0.36), GREEN);
+
     // 구역 바닥: 습도에 따라 색
     w.zones.forEach(function (z, k) {
       var x0 = (k % cols) * ZX, y0 = Math.floor(k / cols) * ZY, col = COL[z.level], on = k === sel;
-      var fo = z.level === 'alarm' ? 0.4 : z.level === 'warn' ? 0.3 : Math.max(0.07, Math.min(0.24, 0.07 + (z.h - 40) / 25 * 0.17));
+      var fo = z.level === 'alarm' ? 0.4 : z.level === 'warn' ? 0.3 : Math.max(0.14, Math.min(0.36, 0.14 + (z.h - 40) / 25 * 0.22));
       s += '<g class="zone ' + (z.level !== 'ok' ? GLOW[z.level] : '') + (z.level === 'alarm' ? ' pulse' : '') + '" data-z="' + k + '"><title>' + z.name + ' 습도 ' + z.h + '%</title>' +
         face([[x0, y0, 0], [x0 + ZX, y0, 0], [x0 + ZX, y0 + ZY, 0], [x0, y0 + ZY, 0]], on ? '#FFFFFF' : col, on ? 0.16 : fo, on ? 1 : 0.85, on ? 2.4 : 1.1) + '</g>';
-      var rk = z.level === 'ok' ? RACK : col;
-      objs.push({ k: x0 + ZX / 2 + y0 + 2.5, svg: rack(x0 + 1.5, y0 + 1.6, x0 + ZX - 1.5, y0 + 3.4, rk) });
-      objs.push({ k: x0 + ZX / 2 + y0 + 7.5, svg: rack(x0 + 1.5, y0 + 6.6, x0 + ZX - 1.5, y0 + 8.4, rk) });
+      var rk = z.level === 'ok' ? RACK : col, lc = z.level === 'ok' ? '#3D63C8' : z.level === 'warn' ? '#D6A51F' : '#E0508F', seed = w.id.charCodeAt(0) + w.id.charCodeAt(1) + k * 3;
+      objs.push({ k: x0 + ZX / 2 + y0 + 2.5, svg: rack(x0 + 1.5, y0 + 1.6, x0 + ZX - 1.5, y0 + 3.4, rk, seed % 4, lc) });
+      objs.push({ k: x0 + ZX / 2 + y0 + 7.5, svg: rack(x0 + 1.5, y0 + 6.6, x0 + ZX - 1.5, y0 + 8.4, rk, (seed + 2 + k) % 4, lc) });
       // 센서: 랙 사이 기둥 위 점
       var cx = x0 + ZX / 2, cy = y0 + ZY / 2, top = P(cx, cy, HR + 1.6);
-      objs.push({ k: cx + cy, svg: seg([cx, cy, 0], [cx, cy, HR + 1.6], col, 0.85, 1.2) + '<circle class="' + GLOW[z.level] + (z.level === 'alarm' ? ' pulse' : '') + '" cx="' + top[0].toFixed(1) + '" cy="' + top[1].toFixed(1) + '" r="4.6" fill="' + col + '"/>' });
+      objs.push({ k: cx + cy, svg: seg([cx, cy, 0], [cx, cy, HR + 1.6], col, 0.85, 1.2) + sensor(top, col, z.level, k) });
       labels += label(top, on ? z.name + ' ' + z.h + '% · ' + f1(z.t) + '℃' : z.name + ' ' + z.h + '%', on ? '#FFFFFF' : col, true, on, k);
     });
 
@@ -84,7 +108,7 @@
       } else {
         var n = docks.indexOf(x), xm = W * (n + 1) / (docks.length + 1);
         s += '<g class="' + cls + '">' + face([[xm - 2.5, D, 0], [xm + 2.5, D, 0], [xm + 2.5, D, 4.4], [xm - 2.5, D, 4.4]], col, fo, 1, x.open ? 1.8 : 1.2) + '</g>';
-        if (x.open) s += box(xm - 2.1, D + 0.9, 0, xm + 2.1, D + 9.2, 3.6, col, 0.16, cls); // 열린 도크에는 차량
+        if (x.open) s += solid(xm - 2.1, D + 0.9, 0, xm + 2.1, D + 9.2, 3.6, col, cls); // 열린 도크에는 차량
         labels += label(P(xm, D + (x.open ? 10.4 : 1.8), 0), txt, col, false);
       }
     });
@@ -95,8 +119,12 @@
     var x1 = Math.min.apply(null, xs), x2 = Math.max.apply(null, xs), y1 = Math.min.apply(null, ys) - 10, y2 = Math.max.apply(null, ys);
     return '<svg viewBox="' + x1.toFixed(0) + ' ' + y1.toFixed(0) + ' ' + (x2 - x1).toFixed(0) + ' ' + (y2 - y1).toFixed(0) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(w.name) + ' 입체 그림: 구역 ' + w.zones.length + '곳의 습도와 문 ' + w.doors.length + '개의 상태">' + s + labels + '</svg>';
   }
-  function rack(x1, y1, x2, y2, col) {
-    return box(x1, y1, 0, x2, y2, HR, col, 0.09) + seg([x1, y2, HR / 2], [x2, y2, HR / 2], col, 0.6) + seg([x2, y1, HR / 2], [x2, y2, HR / 2], col, 0.6);
+  function rack(x1, y1, x2, y2, col, load, lcol) {
+    var g = '', i = 0.18, xm = x1 + (x2 - x1) * 0.58;
+    if (load === 1) g = solid(x1 + i, y1 + i, 0, x2 - i, y2 - i, HR / 2 - 0.2, lcol);          // 아래 단만
+    else if (load === 2) g = solid(x1 + i, y1 + i, 0, xm, y2 - i, HR - 0.3, lcol);              // 한쪽만
+    else if (load === 3) g = solid(x1 + i, y1 + i, 0, x2 - i, y2 - i, HR - 0.3, lcol);          // 가득
+    return g + box(x1, y1, 0, x2, y2, HR, col, load ? 0.04 : 0.09) + seg([x1, y2, HR / 2], [x2, y2, HR / 2], col, 0.6) + seg([x2, y1, HR / 2], [x2, y2, HR / 2], col, 0.6);
   }
 
   /* ---------- 화면 ---------- */
@@ -115,7 +143,7 @@
       '</nav><span class="bar-r"><span class="seg" role="group" aria-label="오른쪽 목록 단 수"><button data-cols="1" aria-pressed="' + (cols === '1') + '">1단</button><button data-cols="2" aria-pressed="' + (cols === '2') + '">2단</button></span><span>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hm(data.now) + ' · 데모 · 가상 데이터</span><a href="../v2/">표 화면</a><a href="../m/">휴대폰 화면</a></span>';
     $('#scene').innerHTML = scene(w) +
       '<div class="s-title"><h1>' + esc(w.name) + '</h1><p><span class="st ' + w.level + '">' + ST[w.level] + '</span> · ' + esc(w.note) + '</p></div>' +
-      '<div class="key"><span><i style="border-color:#35D6FF;background:rgba(53,214,255,.18)"></i>습도 정상 (진할수록 습함)</span><span><i style="border-color:#FFD23F;background:rgba(255,210,63,.3)"></i>주의 ' + L.humWarn + '% 이상</span><span><i style="border-color:#FF5FA2;background:rgba(255,95,162,.4)"></i>경보 ' + L.humAlarm + '% 이상</span><span><i style="border-color:#9FB8FF"></i>랙</span><span><i style="border-color:#35D6FF;border-radius:50%;background:#35D6FF"></i>센서</span><span><i style="border-color:#39E58C"></i>벽</span><span>구역을 누르면 값을 볼 수 있습니다</span></div>';
+      '<div class="key"><span><i style="border-color:#35D6FF;background:rgba(53,214,255,.18)"></i>습도 정상 (진할수록 습함)</span><span><i style="border-color:#FFD23F;background:rgba(255,210,63,.3)"></i>주의 ' + L.humWarn + '% 이상</span><span><i style="border-color:#FF5FA2;background:rgba(255,95,162,.4)"></i>경보 ' + L.humAlarm + '% 이상</span><span><i style="border-color:#9FB8FF"></i>랙</span><span><i style="border-color:#3D63C8;background:#2B468F"></i>짐</span><span><i style="border-color:#35D6FF;border-radius:50%;background:#35D6FF"></i>센서 (깜빡임 = 작동 중)</span><span><i style="border-color:#39E58C"></i>벽</span><span>구역을 누르면 값을 볼 수 있습니다</span></div>';
     var zrows = w.zones.map(function (z, k) {
       var pc = Math.max(3, Math.min(100, (z.h - 30) / 60 * 100));
       return '<button class="row" data-z="' + k + '" aria-pressed="' + (k === sel) + '"><span>' + z.name + '</span><span class="bar-t"><i class="' + (z.level === 'ok' ? '' : z.level) + '" style="width:' + pc.toFixed(0) + '%"></i><u style="left:' + ((L.humWarn - 30) / 60 * 100).toFixed(1) + '%"></u><u style="left:' + ((L.humAlarm - 30) / 60 * 100).toFixed(1) + '%"></u></span><span class="v ' + (z.level === 'ok' ? '' : z.level) + '">' + z.h + '% · ' + f1(z.t) + '℃</span></button>';
