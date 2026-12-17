@@ -22,3 +22,6 @@
 | GSAP | 3.15.1 | 카메라 이동 애니메이션 | GSAP Standard License |
 
 버전을 올릴 때는 three.js 와 postprocessing 이 서로 맞는지 확인합니다 (postprocessing 6.39.6 은 three 0.168~0.187).
+
+## fonts/
+- `outfit.woff2` — Outfit (가변 글꼴, 라틴). 관제 화면의 숫자·영문에 씀. SIL OFL 1.1 (`licenses/outfit-OFL.txt`). 출처: npm `@fontsource-variable/outfit` 5.3.1

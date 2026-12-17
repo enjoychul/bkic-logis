@@ -9,10 +9,10 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const ZX = 12, ZY = 10, HW = 8, HR = 5;          // 구역 가로·세로, 벽 높이, 랙 높이 (v3 와 같은 크기)
 const W0 = 4 * ZX, D0 = 2 * ZY;                   // 가장 큰 창고 기준: 창고끼리 같은 축척
-const COL = { ok: 0x35D6FF, warn: 0xFFD23F, alarm: 0xFF5FA2 };
+const COL = { ok: 0x3FD8F0, warn: 0xF7B93E, alarm: 0xFF5C93 };
 const CSS = { ok: '#35D6FF', warn: '#FFD23F', alarm: '#FF5FA2' };
-const LOAD = { ok: 0x3D63C8, warn: 0xD6A51F, alarm: 0xE0508F };
-const GREEN = 0x39E58C, RACK = 0x9FB8FF, DOOR = 0x7E90C2;
+const LOAD = { ok: 0x2B8FB0, warn: 0xD49A26, alarm: 0xE04E84 };
+const GREEN = 0x3DDC97, RACK = 0x9FD8E6, DOOR = 0x7FA3B0;
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const host = document.getElementById('gl');
 
@@ -24,15 +24,15 @@ if (!renderer) {
 
 function start() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x061024, 1);
+  renderer.setClearColor(0x071821, 1);
   host.appendChild(renderer.domElement);
   const labels = new CSS2DRenderer();
   labels.domElement.className = 'l2d';
   host.appendChild(labels.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x061024);
-  scene.fog = new THREE.Fog(0x061024, 120, 230);
+  scene.background = new THREE.Color(0x071821);
+  scene.fog = new THREE.Fog(0x071821, 120, 230);
   const camera = new THREE.PerspectiveCamera(32, 1, 1, 800);
   const HOME = new THREE.Vector3(60, 50, 68);       // 처음 시점: 오른쪽 앞 위. 원 안에 창고가 다 들어오게
   camera.position.copy(HOME);
@@ -45,12 +45,12 @@ function start() {
   controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.45;
   controls.addEventListener('start', () => setSpin(false));
 
-  scene.add(new THREE.AmbientLight(0x8EA2FF, 0.55));
-  scene.add(new THREE.HemisphereLight(0xBFD4FF, 0x0A1022, 0.7));
+  scene.add(new THREE.AmbientLight(0x9AD0E0, 0.55));
+  scene.add(new THREE.HemisphereLight(0xC4E8F2, 0x08161D, 0.7));
   const sun = new THREE.DirectionalLight(0xFFFFFF, 1.3); sun.position.set(30, 70, 45); scene.add(sun);
 
   // 바닥: 원형 무대와 맞춘 동심원 눈금
-  const grid = new THREE.PolarGridHelper(78, 24, 7, 96, 0x1D3E78, 0x132A55);
+  const grid = new THREE.PolarGridHelper(78, 24, 7, 96, 0x1C4A5A, 0x12313D);
   grid.position.y = -0.95; scene.add(grid);
 
   const composer = new EffectComposer(renderer);
