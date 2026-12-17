@@ -157,7 +157,7 @@
       return '<div class="lg"><time>' + hm(e.ts) + '</time><i class="' + (e.level === 'info' ? '' : e.level) + '"></i><span><span class="wn">' + esc(e.whName.replace('창고 ', '')) + '</span>' + esc(e.text) + '</span></div>';
     }).join('');
     $('#right').innerHTML =
-      '<div class="card"><div class="hd">' + ic('ai', 'v') + '<b>AI 분석 · ' + esc(w.short) + '</b><span>Edge AI 게이트웨이</span></div>' +
+      '<div class="card"><div class="hd">' + ic('ai', 'v') + '<b>AI 분석 · ' + esc(w.short) + '</b><span class="aiwork">Edge AI 게이트웨이<span class="aichip" role="img" aria-label="AI 작동 중"><svg viewBox="0 0 28 28" aria-hidden="true"><g class="pins"><path d="M9 2v4M14 2v4M19 2v4M9 22v4M14 22v4M19 22v4M2 9h4M2 14h4M2 19h4M22 9h4M22 14h4M22 19h4"/></g><rect class="body" x="6" y="6" width="16" height="16" rx="3.5"/><text x="14" y="17.6" text-anchor="middle">AI</text></svg></span></span></div>' +
       '<div class="ai">' + ringSvg(ai.score, S[ai.lv], 'AI 건강 점수 ' + ai.score + '점') + '<div><div class="lv ' + ai.lv + '">' + ai.name + '</div><p>가장 습한 곳 ' + esc(w.maxZ.name) + ' ' + w.maxZ.h + '%<br>최근 1시간 ' + (ai.slope > 0 ? '+' : '') + f1(ai.slope) + '%p</p></div></div>' +
       '<div class="fc"><div><span>1시간 뒤</span><b>' + ai.f1 + '%</b></div><div><span>2시간 뒤</span><b class="' + (ai.f2 >= L.humWarn ? 'warn' : '') + '">' + ai.f2 + '%</b></div><div><span>4시간 뒤</span><b class="' + (ai.f4 >= L.humAlarm ? 'alarm' : ai.f4 >= L.humWarn ? 'warn' : '') + '">' + ai.f4 + '%</b></div></div>' +
       '<p class="todo ' + (ai.lv === 'ok' ? 'ok' : '') + '">' + esc(ai.todo) + '</p></div>' +
